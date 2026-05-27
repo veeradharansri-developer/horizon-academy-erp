@@ -1,4 +1,9 @@
 const getBaseUrl = () => {
+  // Allow explicit override for deployments (Vercel, Netlify, etc.)
+  if (typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_API_BASE) {
+    return process.env.NEXT_PUBLIC_API_BASE.replace(/\/$/, '');
+  }
+
   if (typeof window === 'undefined') {
     return 'http://localhost:5000/api';
   }
@@ -8,7 +13,8 @@ const getBaseUrl = () => {
     return 'http://localhost:5000/api';
   }
 
-  return `${origin.replace(/:\d+$/, ':5000')}/api`;
+  // Default to same origin's /api path. In production, set NEXT_PUBLIC_API_BASE instead.
+  return `${origin}/api`;
 };
 
 let clientAdmissions = [
