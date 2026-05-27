@@ -9,8 +9,15 @@ const getBaseUrl = () => {
   }
 
   const origin = window.location.origin;
-  if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
-    return 'http://localhost:5000/api';
+  if (
+    origin.includes('localhost') || 
+    origin.includes('127.0.0.1') || 
+    origin.includes('192.168.') || 
+    origin.includes('10.') || 
+    origin.includes('172.')
+  ) {
+    const urlWithoutPort = origin.replace(/:\d+$/, '');
+    return `${urlWithoutPort}:5000/api`;
   }
 
   // Default to same origin's /api path. In production, set NEXT_PUBLIC_API_BASE instead.
