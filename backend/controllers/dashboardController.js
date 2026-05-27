@@ -164,6 +164,7 @@ const getTeacherStats = async (req, res) => {
 
       const announcements = mockDb.announcements
         .filter((ann) => ['all', 'teacher'].includes(ann.targetAudience))
+        .sort((a, b) => b.date - a.date)
         .slice(0, 5);
 
       return res.json({
@@ -270,6 +271,7 @@ const getStudentStats = async (req, res) => {
 
       const announcements = mockDb.announcements
         .filter((ann) => ['all', 'student'].includes(ann.targetAudience))
+        .sort((a, b) => b.date - a.date)
         .slice(0, 5);
 
       return res.json({
@@ -380,6 +382,7 @@ const getParentStats = async (req, res) => {
 
       const announcements = mockDb.announcements
         .filter((ann) => ['all', 'parent'].includes(ann.targetAudience))
+        .sort((a, b) => b.date - a.date)
         .slice(0, 5);
 
       const feeDetails = {

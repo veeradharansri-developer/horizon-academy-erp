@@ -6,7 +6,7 @@ const __dirname = path.dirname(__filename);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ['http://localhost:3000', 'http://192.168.42.1:3000'],
+  allowedDevOrigins: ['localhost:3000', '192.168.42.1:3000', 'localhost', '192.168.42.1'],
   turbopack: {
     root: __dirname,
   },

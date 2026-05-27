@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
 import Sidebar from '../../components/Sidebar';
 import AIChatbot from '../../components/AIChatbot';
-import { Calendar, UserCheck, ClipboardList, GraduationCap, Clock, Award, BookOpen, CheckSquare, PlusCircle } from 'lucide-react';
+import { Calendar, UserCheck, ClipboardList, GraduationCap, Clock, Award, BookOpen, CheckSquare, PlusCircle, Bell } from 'lucide-react';
 
 export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -40,6 +40,23 @@ export default function StudentDashboard() {
     };
     fetchStudentData();
   }, [user]);
+
+  // Fetch Announcements when tab changes to Announcements
+  useEffect(() => {
+    const fetchAnnouncementsList = async () => {
+      if (user && user.role === 'student' && activeTab === 'announcements') {
+        try {
+          const res = await apiFetch('/academic/announcements?audience=student');
+          if (res.success) {
+            setData((prev) => prev ? { ...prev, announcements: res.announcements } : prev);
+          }
+        } catch (err) {
+          console.error('Failed to fetch announcements:', err);
+        }
+      }
+    };
+    fetchAnnouncementsList();
+  }, [user, activeTab]);
 
   if (authLoading || loading) {
     return (
@@ -218,7 +235,7 @@ export default function StudentDashboard() {
                   <div className="text-xs text-muted-text space-y-1">
                     <div>Exam: <span className="text-slate-800 dark:text-slate-200">{res.examType}</span></div>
                     <div>Marks: <span className="text-slate-800 dark:text-slate-200 font-bold">{res.marksObtained} / {res.totalMarks}</span></div>
-                    {res.remarks && <div>Remarks: <span className="italic">"{res.remarks}"</span></div>}
+                    {res.remarks && <div>Remarks: <span className="italic">{"\""}{res.remarks}{"\""}</span></div>}
                   </div>
                 </div>
               ))}
@@ -257,6 +274,43 @@ export default function StudentDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 6: Announcements Panel */}
+        {activeTab === 'announcements' && (
+          <div className="bg-card-bg border border-border-color rounded-2xl p-6 shadow-sm space-y-6 animate-fade-in">
+            <div className="flex items-center gap-2 border-b border-border-color pb-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Bell className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white">School ERP Announcements</h2>
+                <p className="text-xs text-muted-text mt-0.5">Stay updated with latest notices from Horizon Academy teachers and admin.</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {data.announcements.length === 0 ? (
+                <div className="text-center py-12 text-xs text-muted-text">No active announcements for you at this time.</div>
+              ) : (
+                data.announcements.map((ann, idx) => (
+                  <div key={idx} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-border-color space-y-3 shadow-sm">
+                    <div className="flex justify-between items-start gap-4">
+                      <h3 className="text-sm font-bold text-slate-800 dark:text-white">{ann.title}</h3>
+                      <span className="text-[10px] text-muted-text font-semibold bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg">
+                        {new Date(ann.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-text leading-relaxed whitespace-pre-line">{ann.content}</p>
+                    <div className="text-[10px] text-slate-400 mt-2 font-semibold flex items-center gap-1">
+                      <span>Target:</span>
+                      <span className="capitalize px-1.5 py-0.5 rounded bg-primary/10 text-primary">{ann.targetAudience}</span>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}

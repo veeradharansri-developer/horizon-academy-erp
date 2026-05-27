@@ -41,6 +41,25 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <Navbar />
 
+      {/* Latest Announcements Marquee Ticker */}
+      {announcements.length > 0 && (
+        <section className="bg-primary text-white py-2.5 overflow-hidden relative flex items-center border-b border-white/10">
+          <div className="shrink-0 bg-accent px-4 py-1 text-xs uppercase tracking-wider font-extrabold font-sans shadow-md z-10 select-none">
+            Announcements:
+          </div>
+          <div className="flex-grow overflow-hidden relative w-full flex items-center">
+            <div className="animate-marquee inline-block whitespace-nowrap hover:[animation-play-state:paused] cursor-pointer">
+              {announcements.map((ann, idx) => (
+                <span key={idx} className="inline-flex items-center gap-2 mx-8 text-xs sm:text-sm font-semibold tracking-wide">
+                  <Clock className="h-4 w-4 text-accent inline shrink-0" />
+                  <strong>{ann.title}</strong>: {ann.content}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-slate-950 text-white py-24 px-4 sm:px-6 lg:px-8">
         {/* Dynamic Abstract Background Lines */}
@@ -84,7 +103,7 @@ export default function Home() {
             <div className="aspect-square max-w-[420px] mx-auto rounded-3xl bg-gradient-to-tr from-primary/35 to-secondary/35 p-1 shadow-2xl relative">
               <div className="w-full h-full rounded-[22px] bg-slate-900 flex flex-col justify-center items-center text-center p-8 border border-white/5 space-y-4">
                 <GraduationCap className="h-16 w-16 text-secondary animate-pulse" />
-                <h3 className="text-xl font-bold font-sans">Nurturing Tomorrow's Leaders</h3>
+                <h3 className="text-xl font-bold font-sans">{"Nurturing Tomorrow's Leaders"}</h3>
                 <p className="text-xs text-slate-400 leading-normal">
                   Our comprehensive curriculum merges scientific inquiry, mathematical logic, arts, and languages into a unified learning journey.
                 </p>
@@ -128,24 +147,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Latest Announcements Marquee Ticker */}
-      {announcements.length > 0 && (
-        <section className="bg-primary text-white py-3.5 overflow-hidden relative flex items-center">
-          <div className="shrink-0 bg-accent px-4 py-1 text-xs uppercase tracking-wider font-extrabold font-sans shadow-md z-10 select-none">
-            Announcements:
-          </div>
-          <div className="flex-1 overflow-x-hidden flex whitespace-nowrap gap-12 items-center">
-            <div className="animate-[marquee_25s_linear_infinite] flex gap-12 text-sm font-medium">
-              {announcements.map((ann, idx) => (
-                <span key={idx} className="inline-flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-accent" />
-                  <strong>{ann.title}</strong>: {ann.content.substring(0, 100)}...
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Quick Navigation Cards */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -191,11 +192,11 @@ export default function Home() {
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <MessageSquareQuote className="h-6 w-6" />
               </div>
-              <h3 className="text-2xl font-bold font-sans text-slate-800 dark:text-white">
-                Principal's Message
+               <h3 className="text-2xl font-bold font-sans text-slate-800 dark:text-white">
+                {"Principal's Message"}
               </h3>
               <p className="text-sm italic text-slate-600 dark:text-slate-300 leading-relaxed">
-                "At Horizon Academy, we believe that education is not merely the acquisition of facts, but the training of the mind to think. Our system is structured to help students from Standard 1st to 10th unlock their natural curiosity, learn core values, and adapt to a changing world using digital workflows."
+                {"\"At Horizon Academy, we believe that education is not merely the acquisition of facts, but the training of the mind to think. Our system is structured to help students from Standard 1st to 10th unlock their natural curiosity, learn core values, and adapt to a changing world using digital workflows.\""}
               </p>
             </div>
             <div className="mt-6 border-t border-border-color pt-4 flex items-center gap-3">
@@ -251,19 +252,19 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="bg-card-bg rounded-2xl border border-border-color p-6 shadow-sm">
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic">
-              "The online parent portal is a game changer. I can easily monitor Amit's homework assignments, check his attendance charts, and review Unit Test grades instantly without wait times."
+              {"\"The online parent portal is a game changer. I can easily monitor Amit's homework assignments, check his attendance charts, and review Unit Test grades instantly without wait times.\""}
             </p>
             <div className="mt-4 font-semibold text-xs text-slate-800 dark:text-white">- Rajesh Kumar (Parent of Amit Kumar, Standard 5)</div>
           </div>
           <div className="bg-card-bg rounded-2xl border border-border-color p-6 shadow-sm">
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic">
-              "Horizon Academy has a fantastic teaching team. The science labs and computer classes prepare students for real technical skill sets. The curriculum is perfectly structured."
+              {"\"Horizon Academy has a fantastic teaching team. The science labs and computer classes prepare students for real technical skill sets. The curriculum is perfectly structured.\""}
             </p>
             <div className="mt-4 font-semibold text-xs text-slate-800 dark:text-white">- Anjali Mehta (Parent of Rohan Mehta, Standard 8)</div>
           </div>
           <div className="bg-card-bg rounded-2xl border border-border-color p-6 shadow-sm">
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic">
-              "The school assistant chatbot is incredible! My child Lucy uses it to check her timetable periods, which teaches her self-reliance and digital habits."
+              {"\"The school assistant chatbot is incredible! My child Lucy uses it to check her timetable periods, which teaches her self-reliance and digital habits.\""}
             </p>
             <div className="mt-4 font-semibold text-xs text-slate-800 dark:text-white">- David Vance (Parent of Lucy Vance, Standard 10)</div>
           </div>

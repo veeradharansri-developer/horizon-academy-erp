@@ -197,6 +197,12 @@ const initializeMockData = async () => {
       { _id: 'ev_3', title: 'Independence Day Cultural Gala', description: 'Beautiful traditional dance performances, theatrical dramas and patriotic choir singing.', date: new Date('2026-08-15'), location: 'School Amphitheatre', images: ['cultural1.jpg', 'cultural2.jpg'] },
     ];
 
+    // 12. Inquiries
+    mockDb.inquiries = [
+      { id: 'INQ001', name: 'Alok Sharma', email: 'alok.sharma@gmail.com', subject: 'Admission Fee Structure', message: 'Hello, I want to know the fee structure for 8th standard admission. Also please let me know if there are options for term-wise split payments. Thanks!', date: new Date(Date.now() - 2 * 3600000 * 24), status: 'New' },
+      { id: 'INQ002', name: 'Ritu Verma', email: 'ritu.verma@yahoo.com', subject: 'Syllabus guidelines for standard 5', message: 'Dear principal, I want to review standard 5 curriculum before enrolling my son. Is computer science taught as a core subject or lab extra? Kindly share standard 5 syllabus blueprint.', date: new Date(Date.now() - 3600000 * 5), status: 'New' }
+    ];
+
     console.log('Fallback In-Memory Mock Database Pre-populated.');
   } catch (err) {
     console.error('Error initializing mock DB:', err);

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
 import Sidebar from '../../components/Sidebar';
-import { LayoutDashboard, UserCheck, PlusCircle, FileSpreadsheet, Check, Send } from 'lucide-react';
+import { LayoutDashboard, UserCheck, PlusCircle, FileSpreadsheet, Check, Send, Bell } from 'lucide-react';
 
 export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -33,6 +33,15 @@ export default function TeacherDashboard() {
   const [marksStudentsList, setMarksStudentsList] = useState([]);
   const [marksLoading, setMarksLoading] = useState(false);
   const [marksSuccess, setMarksSuccess] = useState(false);
+
+  // State for Post Announcement
+  const [annForm, setAnnForm] = useState({ title: '', content: '', targetAudience: 'all' });
+  const [annLoading, setAnnLoading] = useState(false);
+  const [annSuccess, setAnnSuccess] = useState(false);
+
+  // State for Inquiries Review
+  const [inquiries, setInquiries] = useState([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(false);
 
   // Authentication guard
   useEffect(() => {
@@ -68,6 +77,26 @@ export default function TeacherDashboard() {
     };
     fetchTeacherData();
   }, [user]);
+
+  // Fetch Inquiries when tab changes to Inquiries Review
+  useEffect(() => {
+    const fetchInquiriesList = async () => {
+      if (user && user.role === 'teacher' && activeTab === 'inquiries') {
+        setInquiriesLoading(true);
+        try {
+          const res = await apiFetch('/academic/inquiries');
+          if (res.success) {
+            setInquiries(res.inquiries);
+          }
+        } catch (err) {
+          console.error('Failed to fetch inquiries:', err);
+        } finally {
+          setInquiriesLoading(false);
+        }
+      }
+    };
+    fetchInquiriesList();
+  }, [user, activeTab]);
 
   // Fetch student directories for selected class in Attendance
   useEffect(() => {
@@ -215,6 +244,33 @@ export default function TeacherDashboard() {
       console.error(err);
     } finally {
       setMarksLoading(false);
+    }
+  };
+
+  const handleAnnSubmit = async (e) => {
+    e.preventDefault();
+    setAnnLoading(true);
+    setAnnSuccess(false);
+
+    try {
+      const res = await apiFetch('/academic/announcements/new', {
+        method: 'POST',
+        body: JSON.stringify(annForm),
+      });
+
+      if (res.success) {
+        setAnnSuccess(true);
+        setAnnForm({ title: '', content: '', targetAudience: 'all' });
+        const statsRes = await apiFetch('/dashboard/teacher');
+        if (statsRes.success) {
+          setData(statsRes);
+        }
+        setTimeout(() => setAnnSuccess(false), 3000);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAnnLoading(false);
     }
   };
 
@@ -616,6 +672,129 @@ export default function TeacherDashboard() {
                 <Send className="h-4 w-4" />
               </button>
             </form>
+          </div>
+        )}
+
+        {/* Tab 5: Post Announcement Panel */}
+        {activeTab === 'announcements' && (
+          <div className="bg-card-bg border border-border-color rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 max-w-xl animate-fade-in">
+            <div className="flex items-center gap-2 border-b border-border-color pb-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Bell className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white">Publish School Announcement</h2>
+                <p className="text-xs text-muted-text mt-0.5">Post notification banners to student and parent dashboards immediately.</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleAnnSubmit} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-500 mb-1.5">Announcement Title</label>
+                <input
+                  type="text"
+                  required
+                  value={annForm.title}
+                  onChange={(e) => setAnnForm({ ...annForm, title: e.target.value })}
+                  placeholder="e.g. Weekly Class Test / Schedule Update"
+                  className="w-full rounded-xl border border-border-color bg-slate-50 dark:bg-slate-900 px-4 py-2.5 focus:outline-none focus:border-primary text-slate-850 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-500 mb-1.5">Target Audience</label>
+                <select
+                  value={annForm.targetAudience}
+                  onChange={(e) => setAnnForm({ ...annForm, targetAudience: e.target.value })}
+                  className="w-full rounded-xl border border-border-color bg-slate-50 dark:bg-slate-900 px-4 py-2.5 focus:outline-none focus:border-primary text-slate-800 dark:text-slate-200"
+                >
+                  <option value="all">Everyone (All Roles)</option>
+                  <option value="student">Students Only</option>
+                  <option value="parent">Parents Only</option>
+                  <option value="teacher">Teachers Only</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-500 mb-1.5">Description Content</label>
+                <textarea
+                  required
+                  rows="5"
+                  value={annForm.content}
+                  onChange={(e) => setAnnForm({ ...annForm, content: e.target.value })}
+                  placeholder="Write clear notification messages..."
+                  className="w-full rounded-xl border border-border-color bg-slate-50 dark:bg-slate-900 px-4 py-2.5 focus:outline-none focus:border-primary resize-none text-slate-850 dark:text-white"
+                ></textarea>
+              </div>
+
+              {annSuccess && (
+                <div className="text-xs text-success font-semibold bg-success/10 border border-success/20 p-3 rounded-lg flex items-center gap-2">
+                  <Check className="h-4 w-4" /> Announcement published successfully on targeted dashboards!
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={annLoading}
+                className="w-full inline-flex justify-center items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-secondary py-3 text-sm font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-50 transition-all cursor-pointer"
+              >
+                {annLoading ? 'Publishing...' : 'Publish Announcement'}
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+        )}
+        {/* Tab 6: Inquiries Review */}
+        {activeTab === 'inquiries' && (
+          <div className="bg-card-bg border border-border-color rounded-2xl p-6 shadow-sm space-y-6 animate-fade-in">
+            <div className="flex items-center justify-between border-b border-border-color pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white">Support & Contact Inquiries</h2>
+                <p className="text-xs text-muted-text mt-0.5">Review message submissions received from the public website contact portal.</p>
+              </div>
+            </div>
+
+            {inquiriesLoading ? (
+              <div className="text-xs text-muted-text py-6 text-center">Loading inquiries...</div>
+            ) : inquiries.length === 0 ? (
+              <div className="text-xs text-muted-text py-12 text-center">No inquiry messages received yet.</div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6">
+                {inquiries.map((inq) => (
+                  <div key={inq.id || inq._id} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-border-color space-y-3 shadow-sm">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+                      <div>
+                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary">
+                          {inq.id || 'INQ'}
+                        </span>
+                        <h4 className="text-sm font-bold text-slate-850 dark:text-white mt-1.5">{inq.subject}</h4>
+                      </div>
+                      <span className="text-[10px] text-muted-text font-semibold bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg shrink-0 w-fit">
+                        {inq.date ? new Date(inq.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs border-t border-b border-border-color/60 py-2.5 my-2">
+                      <div>
+                        <span className="text-slate-400 font-semibold mr-1">Sender:</span>
+                        <span className="text-slate-700 dark:text-slate-350 font-bold">{inq.name}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 font-semibold mr-1">Email:</span>
+                        <a href={`mailto:${inq.email}`} className="text-primary hover:underline font-semibold">{inq.email}</a>
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-1">Message Description</span>
+                      <p className="text-xs text-slate-650 dark:text-slate-300 leading-relaxed whitespace-pre-line bg-white dark:bg-slate-950/40 p-3.5 rounded-xl border border-border-color/60">
+                        {inq.message}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

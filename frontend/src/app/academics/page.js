@@ -79,7 +79,7 @@ export default function Academics() {
           <Award className="h-10 w-10 text-yellow-500 mx-auto" />
           <h3 className="text-lg font-bold text-slate-800 dark:text-white">Continuous & Comprehensive Evaluation</h3>
           <p className="text-xs text-muted-text max-w-xl mx-auto leading-relaxed">
-            Our academic evaluations are divided into Unit Tests, Term 1 Assessments, and Final Examinations. This ensures a persistent, feedback-based monitoring of children's learning indicators.
+            Our academic evaluations are divided into Unit Tests, Term 1 Assessments, and Final Examinations. This ensures a persistent, feedback-based monitoring of children{"'s"} learning indicators.
           </p>
         </section>
 

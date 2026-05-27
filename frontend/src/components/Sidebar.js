@@ -20,7 +20,8 @@ import {
   Menu,
   ChevronLeft,
   ChevronRight,
-  Inbox
+  Inbox,
+  Bell
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -42,18 +43,22 @@ export default function Sidebar({ activeTab, setActiveTab }) {
       { id: 'homework', name: 'Homework', icon: ClipboardList },
       { id: 'results', name: 'Exam Results', icon: GraduationCap },
       { id: 'timetable', name: 'Class Timetable', icon: Calendar },
+      { id: 'announcements', name: 'Announcements', icon: Bell },
     ],
     teacher: [
       { id: 'overview', name: 'Overview', icon: LayoutDashboard },
       { id: 'attendance', name: 'Mark Attendance', icon: UserCheck },
       { id: 'homework', name: 'Post Homework', icon: PlusCircle },
       { id: 'results', name: 'Upload Marks', icon: FileSpreadsheet },
+      { id: 'announcements', name: 'Post Announcement', icon: PlusCircle },
+      { id: 'inquiries', name: 'Inquiries Review', icon: Inbox },
     ],
     parent: [
       { id: 'overview', name: 'Children Stats', icon: LayoutDashboard },
       { id: 'homework', name: 'Homework Tracker', icon: ClipboardList },
       { id: 'results', name: 'Results Card', icon: GraduationCap },
       { id: 'fees', name: 'Fee Details', icon: FileText },
+      { id: 'announcements', name: 'Announcements', icon: Bell },
     ],
     admin: [
       { id: 'overview', name: 'Analytics', icon: LayoutDashboard },
@@ -62,6 +67,7 @@ export default function Sidebar({ activeTab, setActiveTab }) {
       { id: 'classes', name: 'Manage Classes', icon: BookOpen },
       { id: 'admissions', name: 'Admissions Panel', icon: Inbox },
       { id: 'announcements', name: 'Post Announcement', icon: PlusCircle },
+      { id: 'inquiries', name: 'Inquiries Review', icon: Inbox },
     ],
   };
 

@@ -195,7 +195,7 @@ export default function ResultsLookup() {
                           <td className="px-4 py-3 font-bold text-primary">{res.marks}</td>
                           <td className="px-4 py-3">{res.total}</td>
                           <td className="px-4 py-3 font-bold">{res.grade}</td>
-                          <td className="px-4 py-3 italic">"{res.remarks}"</td>
+                          <td className="px-4 py-3 italic">{"\""}{res.remarks}{"\""}</td>
                         </tr>
                       ))}
                     </tbody>

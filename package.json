@@ -7,6 +7,9 @@
     "backend": "npm start --prefix backend",
     "frontend": "npm run dev --prefix frontend",
     "start": "npm run backend",
-    "dev": "npm run dev --prefix frontend"
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
   }
 }

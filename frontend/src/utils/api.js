@@ -22,7 +22,15 @@ let clientAdmissions = [
   { id: 'ADM002', studentName: 'Isha Patel', parentName: 'Dev Patel', email: 'dev@gmail.com', phone: '9876543211', appliedClass: '1st Standard', status: 'Approved', date: new Date('2026-05-18') },
 ];
 
-let clientInquiries = [];
+let clientInquiries = [
+  { id: 'INQ001', name: 'Alok Sharma', email: 'alok.sharma@gmail.com', subject: 'Admission Fee Structure', message: 'Hello, I want to know the fee structure for 8th standard admission. Also please let me know if there are options for term-wise split payments. Thanks!', date: new Date(Date.now() - 2 * 3600000 * 24) },
+  { id: 'INQ002', name: 'Ritu Verma', email: 'ritu.verma@yahoo.com', subject: 'Syllabus guidelines for standard 5', message: 'Dear principal, I want to review standard 5 curriculum before enrolling my son. Is computer science taught as a core subject or lab extra? Kindly share standard 5 syllabus blueprint.', date: new Date(Date.now() - 3600000 * 5) }
+];
+
+let clientAnnouncements = [
+  { _id: '1', title: 'School Reopens on July 1st', content: 'Summer vacation concludes on June 30th. School resumes regular timings starting July 1st.', targetAudience: 'all', date: new Date() },
+  { _id: '2', title: 'Weekly Parent Teacher Meeting (PTM)', content: 'Monthly PTM is scheduled for Saturday, June 6th, 2026 from 9:00 AM to 1:00 PM.', targetAudience: 'parent', date: new Date() },
+];
 
 const getHeaders = () => {
   const headers = {
@@ -150,10 +158,7 @@ const simulateClientMock = (endpoint, options) => {
         { _id: 'cls_2', name: '8th Standard', section: 'A', classTeacherName: 'Dr. Alan Turing', studentCount: 42 },
         { _id: 'cls_3', name: '10th Standard', section: 'A', classTeacherName: 'Mrs. Sarah Smith', studentCount: 38 },
       ],
-      announcements: [
-        { _id: '1', title: 'School Reopens on July 1st', content: 'School will resume after summer vacation on July 1st.', date: new Date() },
-        { _id: '2', title: 'PTM Schedule', content: 'Parent Teacher Meeting is scheduled for Saturday, June 6th.', date: new Date() },
-      ],
+      announcements: clientAnnouncements.slice().sort((a, b) => b.date - a.date).slice(0, 5),
       events: [
         { _id: 'ev_1', title: 'Annual Sports Meet 2026', description: 'Athletics, relays, and team events.', date: new Date('2026-03-12'), location: 'Ground' },
       ],
@@ -175,7 +180,7 @@ const simulateClientMock = (endpoint, options) => {
       subjects: [{ _id: 'sub_1', name: 'Mathematics', class: { name: '5th Standard', section: 'A' } }],
       classes: [{ _id: 'cls_5', name: '5th Standard', section: 'A' }],
       homework: [{ _id: 'hw_1', title: 'Exercise 5.2 - Fractions', description: 'Solve textbook page 78.', dueDate: '2026-06-01', subject: { name: 'Mathematics' }, class: { name: '5th Standard' } }],
-      announcements: [{ _id: 'ann_3', title: 'Curriculum Submission', content: 'Submit lesson plan by Friday.' }],
+      announcements: clientAnnouncements.filter((ann) => ['all', 'teacher'].includes(ann.targetAudience)).sort((a, b) => b.date - a.date).slice(0, 5),
     };
   }
 
@@ -188,7 +193,7 @@ const simulateClientMock = (endpoint, options) => {
       attendance: [{ date: '2026-05-26', status: 'Present' }, { date: '2026-05-25', status: 'Present' }, { date: '2026-05-24', status: 'Absent' }],
       homework: [{ title: 'Exercise 5.2 - Fractions', description: 'Textbook page 78.', dueDate: '2026-06-01', subject: { name: 'Mathematics' }, createdBy: { name: 'Mr. John Doe' } }],
       results: [{ subject: { name: 'Mathematics' }, examType: 'Unit Test 1', marksObtained: 45, totalMarks: 50, grade: 'A', remarks: 'Excellent work!' }],
-      announcements: [{ title: 'School Reopens on July 1st', content: 'Vacation finishes June 30th.' }],
+      announcements: clientAnnouncements.filter((ann) => ['all', 'student'].includes(ann.targetAudience)).sort((a, b) => b.date - a.date).slice(0, 5),
       timetable: [
         { day: 'Monday', periods: ['Maths', 'English', 'Science', 'History', 'Sports'] },
         { day: 'Tuesday', periods: ['Science', 'Geography', 'Maths', 'Computer Science', 'Art'] },
@@ -212,7 +217,7 @@ const simulateClientMock = (endpoint, options) => {
           homework: [{ title: 'Exercise 5.2 - Fractions', subject: { name: 'Mathematics' } }],
         },
       ],
-      announcements: [{ title: 'School Reopens', content: 'Starts July 1st.' }],
+      announcements: clientAnnouncements.filter((ann) => ['all', 'parent'].includes(ann.targetAudience)).sort((a, b) => b.date - a.date).slice(0, 5),
       feeDetails: { termFee: '₹15,000', paidFee: '₹15,000', dueFee: '₹0', status: 'Paid', dueDate: 'June 15, 2026' },
     };
   }
@@ -310,14 +315,24 @@ const simulateClientMock = (endpoint, options) => {
     };
   }
 
-  if (endpoint.startsWith('/academic/announcements')) {
-    return {
-      success: true,
-      announcements: [
-        { _id: '1', title: 'School Reopens on July 1st', content: 'Summer vacation concludes on June 30th. School resumes regular timings starting July 1st.', date: new Date() },
-        { _id: '2', title: 'Weekly Parent Teacher Meeting (PTM)', content: 'Monthly PTM is scheduled for Saturday, June 6th, 2026 from 9:00 AM to 1:00 PM.', date: new Date() },
-      ],
+  if (endpoint.startsWith('/academic/announcements/new') && method === 'POST') {
+    const newAnn = {
+      _id: `ann_mock_client_${Date.now()}`,
+      title: body.title,
+      content: body.content,
+      targetAudience: body.targetAudience || 'all',
+      date: new Date(),
     };
+    clientAnnouncements.push(newAnn);
+    return { success: true, announcement: newAnn };
+  }
+
+  if (endpoint.startsWith('/academic/announcements')) {
+    const audience = endpoint.includes('audience=') ? endpoint.split('audience=').pop().split('&')[0] : 'all';
+    const filtered = clientAnnouncements
+      .filter((ann) => audience === 'all' || ['all', audience].includes(ann.targetAudience))
+      .sort((a, b) => b.date - a.date);
+    return { success: true, announcements: filtered };
   }
 
   if (endpoint.startsWith('/academic/events')) {

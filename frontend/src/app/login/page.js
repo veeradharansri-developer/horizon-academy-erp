@@ -17,21 +17,22 @@ const credentials = {
 
 export default function Login() {
   const [selectedRole, setSelectedRole] = useState('student');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(credentials.student.email);
+  const [password, setPassword] = useState(credentials.student.password);
   const [error, setError] = useState('');
   const [formLoading, setFormLoading] = useState(false);
   const router = useRouter();
 
   const { login, user } = useAuth();
 
-  useEffect(() => {
-    const creds = credentials[selectedRole];
+  const handleRoleChange = (roleId) => {
+    setSelectedRole(roleId);
+    const creds = credentials[roleId];
     if (creds) {
       setEmail(creds.email);
       setPassword(creds.password);
     }
-  }, [selectedRole]);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -87,7 +88,7 @@ export default function Login() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setSelectedRole(tab.id)}
+                  onClick={() => handleRoleChange(tab.id)}
                   className={`flex flex-col items-center justify-center py-2 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${isSelected
                     ? 'bg-card-bg text-primary shadow-sm'
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
